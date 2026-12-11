@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>S3 Defence</title>
+<meta name="claude:search" content="S3 Defence is a cyber safety prototype built by MGM College of Engineering and Technology students for the CLICK District Conclave. It has role sign-in, a QR and UPI verifier, image forensics with a local hash vault, a Bluetooth check, a chase game and a 60-minute Golden Hour report builder. Dark teal and gold design, works like a phone app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#06201f;--bg2:#0b3331;--card:#0f3f3c;--ink:#f4efe0;--mut:#9fc3bd;--gold:#e8b84a;--ok:#5eead4;--warn:#ffb347;--bad:#ff6b57;--line:#1e5b56;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--fs:16px}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f6f1e3;--bg2:#ebe3cc;--card:#fffaf0;--ink:#12302e;--mut:#4f6f6a;--gold:#9a6a00;--ok:#0b7d6e;--warn:#a85d00;--bad:#c2321f;--line:#d6c9a4}}
+:root[data-theme="light"]{--bg:#f6f1e3;--bg2:#ebe3cc;--card:#fffaf0;--ink:#12302e;--mut:#4f6f6a;--gold:#9a6a00;--ok:#0b7d6e;--warn:#a85d00;--bad:#c2321f;--line:#d6c9a4}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.5 "Instrument Sans",system-ui,sans-serif}
+body.elder{--fs:20px}body.elder button,body.elder select,body.elder input,body.elder textarea{min-height:56px;font-size:1.05em}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0 0 .4em;line-height:1.1}
+.stage{min-height:100vh;display:flex;justify-content:center;background:radial-gradient(circle at 20% 0,#0e4a45 0,transparent 45%),var(--bg2)}
+.app{width:100%;max-width:560px;background:var(--bg);position:relative;overflow:visible}
+@media(min-width:700px){.stage{align-items:center;padding:16px}.app{max-width:430px;height:min(860px,calc(100vh - 32px));overflow-y:auto;border:10px solid #000;border-radius:44px;box-shadow:0 30px 80px #0009,0 0 0 2px var(--gold)}.app::-webkit-scrollbar{width:0}}
+.hero{padding:calc(18px + env(safe-area-inset-top,0px)) 18px 14px;background:linear-gradient(160deg,var(--bg2),var(--bg));border-bottom:3px double var(--gold);position:sticky;top:0;z-index:5}
+.hero h1{font-size:1.9em;letter-spacing:-.02em}
+.shield{display:inline-block;width:.9em;height:.9em;vertical-align:-.1em;margin-right:.3em;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.12);filter:drop-shadow(0 0 8px var(--gold))}}
+.sub{color:var(--mut);font-size:.82em}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{border:1px solid var(--line);border-radius:99px;padding:6px 12px;background:var(--card);color:var(--ink);font:inherit;font-size:.85em;cursor:pointer}
+.pill.on{background:var(--gold);color:#1a1200;border-color:var(--gold)}
+nav{display:flex;overflow-x:auto;gap:6px;padding:10px 14px;background:var(--bg2);position:sticky;top:var(--h,96px);z-index:4;scrollbar-width:none}
+nav button{flex:none;border:0;border-radius:12px;padding:10px 14px;background:transparent;color:var(--mut);font:600 .9em "Instrument Sans";cursor:pointer}
+nav button.on{background:var(--card);color:var(--gold);box-shadow:inset 0 -3px var(--gold)}
+main{padding:16px}
+section{display:none}section.on{display:block;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateX(14px)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.card.gold{border-color:var(--gold)}
+button,select,input,textarea{font:inherit;color:var(--ink)}
+.btn{background:var(--gold);color:#1a1200;border:0;border-radius:12px;padding:11px 16px;font-weight:700;cursor:pointer;min-height:44px}
+.btn.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold)}
+.btn:focus-visible,.pill:focus-visible,nav button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;margin:4px 0 10px}
+label{font-size:.85em;color:var(--mut)}
+.v{border-radius:14px;padding:14px;margin-top:12px;border-left:8px solid;animation:in .3s}
+.v.ok{background:#5eead41a;border-color:var(--ok)}.v.warn{background:#ffb3471f;border-color:var(--warn)}.v.bad{background:#ff6b571f;border-color:var(--bad)}
+.v b{font-size:1.1em}
+table{width:100%;border-collapse:collapse;font-size:.82em}th,td{border-bottom:1px solid var(--line);padding:7px 4px;text-align:left;vertical-align:top}
+.scroll{overflow-x:auto}
+.tag{font-size:.75em;border-radius:6px;padding:2px 7px;background:var(--bg);border:1px solid var(--line)}
+.tag.live{color:var(--ok);border-color:var(--ok)}.tag.plan{color:var(--warn);border-color:var(--warn)}
+canvas{width:100%;max-width:100%;background:#031211;border:2px solid var(--gold);border-radius:14px;touch-action:none;display:block}
+.dpad{display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center;margin-top:10px}
+.dpad button{height:64px;border-radius:16px;border:1px solid var(--gold);background:var(--card);font-size:1.4em;color:var(--gold)}
+.clock{font:800 3em "Bricolage Grotesque";color:var(--gold);letter-spacing:.04em;text-align:center}
+.bar{height:10px;background:var(--bg);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),var(--gold));transition:width 1s linear}
+.blur{filter:blur(18px)}img.prev{max-width:100%;border-radius:12px;margin-top:8px}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:.8em;max-height:260px;overflow:auto}
+#gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
+#gate .box{max-width:460px;width:100%}
+.mark{height:4px;background:repeating-linear-gradient(90deg,var(--gold) 0 14px,transparent 14px 22px);margin:10px 0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+details.pr{border:1px solid var(--line);border-radius:14px;margin-bottom:8px;background:var(--bg)}details.pr summary{padding:12px;font-weight:700;cursor:pointer}details.pr>div{padding:0 12px 12px}.pr p{margin:6px 0;font-size:.92em}.pr .b{color:var(--ok)}.pr .d{color:var(--warn)}.pr .a{color:var(--gold)}.pr .x{color:var(--bad)}.big{font:800 2.4em "Bricolage Grotesque"}
+.mascot{display:inline-block;animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-6px) rotate(-6deg)}}.sgrid,.mgrid{display:grid;gap:8px;margin:10px 0}.sgrid{grid-template-columns:repeat(3,1fr)}.mgrid{grid-template-columns:repeat(4,1fr)}.sgrid button,.mgrid button{height:78px;font-size:1.9em;border-radius:16px;border:1px solid var(--line);background:var(--bg);cursor:pointer}.mgrid button{font-size:.8em;font-weight:600}.mgrid button.fl{background:var(--gold);color:#1a1200}.pop{animation:popin .25s}@keyframes popin{from{transform:scale(.3)}}.lite *{animation:none!important}#gc{width:auto;height:min(52vh,420px);max-width:100%;aspect-ratio:360/420;margin:0 auto}.dpad{margin-bottom:6px}.hero{padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;border-bottom-width:2px}.hero h1{font-size:1.25em;margin:0}nav{padding:6px 10px}main{padding-top:12px}#menu{position:absolute;right:10px;top:100%;width:min(310px,92%);background:var(--card);border:1px solid var(--gold);border-radius:16px;padding:12px;box-shadow:0 14px 40px #0008;z-index:30}#menu[hidden]{display:none}.mi{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0}#gear{font-size:1.2em;line-height:1;padding:7px 11px}.hero{padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;border-bottom-width:2px}.hero h1{font-size:1.35em;margin:0;line-height:1.15}.hero h1 small{display:block;font:500 .52em "Instrument Sans",system-ui,sans-serif;color:var(--mut);letter-spacing:0}main{padding:12px}.card{padding:14px;margin-bottom:10px}</style></head><body>
+<div id="gate"><div class="box">
+<h1><svg class="shield" viewBox="0 0 24 24" fill="none" stroke="#e8b84a" stroke-width="2"><path d="M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></svg>S3 Defence</h1>
+<p class="sub">Safe · Smart · Secure. Cyber safety for students, families and officers. MGM College of Engineering &amp; Technology, Valanchery.</p><div class="mark"></div>
+<div class="card gold"><h3>Sign in by role</h3>
+<label for="nm">Your name</label><input id="nm" autocomplete="off" placeholder="Enter your name">
+<label for="role">Your role</label><select id="role">
+<optgroup label="Government"><option>Police Officer (Cyber Cell)</option><option>District Magistrate / Collector</option><option>Bank Regulator Officer (RBI)</option><option>Government School Teacher</option><option>Telecom Department Officer</option></optgroup>
+<optgroup label="Non-government"><option>College Faculty (Private)</option><option>Bank Manager (Private)</option><option>NGO Volunteer</option><option>Student</option><option>IT Security Professional</option></optgroup></select>
+<label for="pin">Private PIN (4+ characters)</label><input id="pin" type="password" autocomplete="off">
+<button class="btn" id="goBtn" style="width:100%">Sign in</button>
+<p class="sub" id="gmsg" style="margin-top:10px">Your profile stays on this device only, saved as a SHA-256 fingerprint. There is no server and no admin panel, so nobody else can read it.</p></div>
+<button class="pill" id="skip">Continue as guest</button></div></div>
+
+<div class="stage"><div class="app" id="app">
+<header class="hero" id="hero"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h1><svg class="shield" viewBox="0 0 24 24" fill="none" stroke="#e8b84a" stroke-width="2"><path d="M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></svg>S3 Defence<small>MGM College of Engineering &amp; Technology, Valanchery</small></h1><button class="pill" id="gear" aria-label="Settings" aria-expanded="false">&#9881;</button></div>
+<div id="menu" hidden><div class="sub" id="who"></div><div class="mi"><span>Language</span><button class="pill" id="lang">EN | മലയാളം</button></div><div class="mi"><span>Theme</span><button class="pill" id="theme">Dark</button></div><div class="mi"><span>Elder mode</span><button class="pill" id="elder">Elder Safe Mode: off</button></div><button class="btn ghost" id="so" style="width:100%">Sign out</button><div class="sub" style="margin-top:8px">MGM CET Valanchery &middot; CLICK Conclave Row 5 &middot; 11 Dec 2026</div></div></header>
+<nav id="nav"><button data-t="home" class="on">Home</button><button data-t="ver">Verifier</button><button data-t="img">Image &amp; Vault</button><button data-t="ble">Nearby</button><button data-t="game">Games</button><button data-t="gh">Golden Hour</button></nav>
+<main>
+<section id="home" class="on">
+<div class="card gold"><div class="sub" style="letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:600">S3 &middot; Safe &middot; Smart &middot; Secure</div><h2>Scams attack people, not encryption.</h2><p>Fear, urgency and shame make victims enter their own PIN. S3 Defence helps before, during and after the attack, in English and Malayalam.</p>
+<div class="row"><button class="btn" data-go="ver">Check a QR or UPI</button><button class="btn ghost" data-go="gh">I was scammed</button></div></div>
+<div class="card"><h3>Traffic-light check</h3><p class="sub">Tap what is happening right now.</p>
+<div class="row"><button class="pill" data-tl="bad">Caller says I am under digital arrest</button><button class="pill" data-tl="bad">Asked to share my screen</button><button class="pill" data-tl="warn">Scan QR to receive money</button><button class="pill" data-tl="ok">I typed the bank URL myself</button></div><div id="tl"></div></div>
+<div class="card"><h3>12 scams: what to do, step by step</h3><div id="mx"></div></div>
+<div class="card"><h3>What works today, and what is planned</h3><div class="scroll"><table id="honest"></table></div></div>
+<div class="card"><h3>Why not just use 1930, Chakshu or UPI Circle?</h3><p class="sub">1930 and NCRP act after a report. Chakshu reports suspect calls and links. UPI Circle controls payment limits. S3 Defence adds warnings before payment, evidence bundling, an elder co-pilot and a ready report for 1930 and cybercrime.gov.in.</p></div>
+<div class="card"><h3>Funding path</h3><p class="sub">Open-source MVP at zero cost, then IEDC, KSUM, NIDHI PRAYAS and Startup India grants, plus capped CSR vouchers with one-device and daily limits. No direct cash payouts.</p></div>
+</section>
+
+<section id="ver">
+<div class="card gold"><h2>QR, UPI and handle verifier</h2><p class="sub">Verdicts come from structure checks and a demo trust registry signed with ECDSA in your browser.</p>
+<div class="row"><button class="pill" data-s="s1">Verified signed org</button><button class="pill" data-s="s2">Unverified personal UPI</button><button class="pill" data-s="s3">Phishing link</button></div>
+<label for="vin" style="display:block;margin-top:10px">Paste QR text, URL or UPI payload</label><textarea id="vin" rows="3"></textarea>
+<label for="qrf">Or choose a QR image</label><input id="qrf" type="file" accept="image/*">
+<button class="btn" id="vgo">Verify</button><div id="vout"></div></div></section>
+
+<section id="img">
+<div class="card gold"><h2>AI image check</h2><p class="sub">Heuristics only: metadata, dimensions and pixel noise. Screenshots, crops and compression weaken every result.</p>
+<input type="file" id="imf" accept="image/*"><img id="pv" class="prev" alt="" hidden>
+<div class="row"><button class="btn" id="ai">Analyse</button><button class="pill" id="bl">Privacy blur: off</button></div><div id="aiout"></div></div>
+<div class="card"><h2>Anti-extortion hash vault</h2><p class="sub">The SHA-256 is computed on this device. The photo never leaves it. Platforms that support hash blocking can match the hash without seeing the image.</p>
+<pre id="hash">Choose an image above, then press Hash.</pre><button class="btn ghost" id="hb">Hash selected image</button>
+<h3 style="margin-top:14px">Threat log</h3>
+<label for="vh">Suspect handle or phone</label><input id="vh"><label for="vp">Platform</label><input id="vp" placeholder="WhatsApp, Instagram, Telegram">
+<label for="vn">Notes</label><textarea id="vn" rows="2"></textarea><button class="btn" id="vs">Save entry</button><pre id="vl"></pre></div></section>
+
+<section id="ble">
+<div class="card gold"><h2>Nearby device check</h2><button class="btn" id="bgo">Pick a Bluetooth device</button><div id="bout"></div></div>
+<div class="card"><h3>This device</h3><pre id="dev"></pre><p class="sub">The app adapts to this phone automatically. A website cannot detect or block a rooted phone. That needs a native app using Play Integrity (Android) or App Attest (iOS). It is planned, not built here.</p></div><div class="card"><h3>Honest limits</h3><p class="sub">A browser can only inspect a device you choose in the system picker. It cannot count every phone or hidden gadget in a room, and it cannot read other apps. Magnetometer, camera-lens and background BLE sweeps need a native Android or iOS app. They are planned, not built here.</p></div></section>
+
+<section id="game">
+<div class="card gold"><h2>Cyber Subway and Cyber Defender</h2><p class="sub">Fight the scammers. In Subway, swipe or use arrows to switch lanes, jump low barriers and slide under high ones. In Defender, tap to aim and fire at scam bots before they reach your line.</p><div class="row"><button class="pill" id="gsub">🏃 Cyber Subway</button><button class="pill" id="gdef">🎯 Cyber Defender</button></div><div class="row" style="justify-content:space-between;margin-top:8px"><b id="ghud">Pick a game</b><b>Best <span id="gbest">0</span></b></div><canvas id="gc" width="360" height="420" aria-label="Game screen"></canvas><div class="dpad" id="gctl"><span></span><button data-c="u" aria-label="Jump">▲</button><span></span><button data-c="l" aria-label="Left">◀</button><button data-c="d" aria-label="Slide">▼</button><button data-c="r" aria-label="Right">▶</button></div><div id="gov2"></div></div><div class="card gold" hidden><h2>Packet Escape</h2><p class="sub">Steer the Citizen Data Packet. Collect Shield Coins (+10), step on Counter-Traps (+25) to stun the Malware Hunter Drone. Arrows, WASD or the pad.</p>
+<div class="row" style="justify-content:space-between"><b>Score <span id="sc">0</span></b><b>Best <span id="bs">0</span></b></div>
+<canvas id="cv" width="360" height="360" aria-label="Packet Escape game"></canvas>
+<div class="dpad"><span></span><button data-d="u" aria-label="Up">▲</button><span></span><button data-d="l" aria-label="Left">◀</button><button data-d="p" aria-label="Start">●</button><button data-d="r" aria-label="Right">▶</button><span></span><button data-d="d" aria-label="Down">▼</button><span></span></div><div id="gov"></div></div>
+<div class="card gold"><h2>Game arcade</h2><div class="row"><button class="pill" id="g1">👹 Scam Smash</button><button class="pill" id="g2">🧩 Memory Match</button></div><div id="arc"></div></div><div class="card"><h2><span class="mascot">🦉</span> Counter-scam practice</h2><p class="sub">Daily cap 50 Shield Coins. Practice coins have no cash value. Coins today: <b id="cn">0</b></p>
+<div id="qz"></div></div></section>
+
+<section id="gh">
+<div class="card gold"><h2>Golden Hour</h2><div class="clock" id="clk">60:00</div><div class="bar"><i id="cb" style="width:100%"></i></div>
+<div class="row" style="margin-top:10px"><button class="btn" id="gs">Start countdown</button><a class="btn ghost" href="tel:1930" style="text-decoration:none;display:inline-flex;align-items:center">Call 1930</a></div>
+<p class="sub">Call 1930 first so your bank can freeze the money, then file at cybercrime.gov.in.</p></div>
+<div class="card"><h3>Incident report</h3>
+<label for="f1">Scam category</label><select id="f1"></select>
+<label for="f2">Date and time</label><input id="f2" type="datetime-local">
+<label for="f3">UPI, bank or transaction reference</label><input id="f3">
+<label for="f4">Suspect handle, phone, URL or IP</label><input id="f4">
+<label for="f5">What happened</label><textarea id="f5" rows="3"></textarea>
+<label for="f6">Language</label><select id="f6"><option>English</option><option>Malayalam</option></select>
+<div class="row"><button class="btn" id="rg">Build report</button><button class="btn ghost" id="rc">Copy</button><button class="btn ghost" id="rd">Download JSON</button></div><pre id="rep"></pre></div></section>
+</main></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={g(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+const sha=async d=>hex(await crypto.subtle.digest("SHA-256",d instanceof ArrayBuffer?d:new TextEncoder().encode(d)));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let elder=false;
+function say(t,ml){if(!elder||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang=ml?"ml-IN":"en-IN";speechSynthesis.cancel();speechSynthesis.speak(u)}
+function sizeNav(){$("#nav").style.setProperty("--h",$("#hero").offsetHeight+"px")}
+addEventListener("resize",sizeNav);
+/* sign-in */
+async function enter(p){$("#gate").style.display="none";$("#who").textContent=p?p.name+" · "+p.role:"Guest";sizeNav()}
+const prof=store.g("sd_profile",null);if(prof)enter(prof);
+$("#goBtn").onclick=async()=>{const n=$("#nm").value.trim(),r=$("#role").value,p=$("#pin").value;if(!n||p.length<4){$("#gmsg").textContent="Enter your name and a PIN of at least 4 characters.";return}
+const fp=await sha(n+"|"+r+"|"+p);store.s("sd_profile",{name:n,role:r,fp:fp.slice(0,16)});enter({name:n,role:r})};
+$("#skip").onclick=()=>enter(null);
+$("#who").onclick=()=>{if(store.g("sd_profile",null)&&confirm("Sign out and remove this profile from the device?")){localStorage.removeItem("sd_profile");location.reload()}};
+/* tabs */
+function go(t){$$("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));$$("section").forEach(s=>s.classList.toggle("on",s.id===t));$("#app").scrollTo?.(0,0);scrollTo(0,0)}
+$$("nav button").forEach(b=>b.onclick=()=>go(b.dataset.t));$$("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+$("#elder").onclick=e=>{elder=!elder;document.body.classList.toggle("elder",elder);e.target.textContent="Elder Safe Mode: "+(elder?"on":"off");e.target.classList.toggle("on",elder);sizeNav();say(elder?"Elder Safe Mode is on. Never share your OTP or PIN.":"");if(elder)say("Elder Safe Mode is on. Never share your OTP or PIN.")}
+/* home */
+const TL={bad:["RED. Stop. Hang up. No real officer arrests anyone on a video call or asks for money. A family co-pilot alert would be sent now.","നിർത്തുക. ഫോൺ കട്ട് ചെയ്യുക. പോലീസ് ഒരിക്കലും വീഡിയോ കോളിൽ പണം ചോദിക്കില്ല."],warn:["AMBER. Scanning a QR never receives money. A QR asks you to pay. Check the name before you enter a PIN.","ജാഗ്രത. QR സ്കാൻ ചെയ്ത് പണം ലഭിക്കില്ല."],ok:["GREEN. Typing the official address yourself is the safe way. Still never share OTPs.","സുരക്ഷിതം. എങ്കിലും OTP ആരോടും പറയരുത്."]};
+$$("[data-tl]").forEach(b=>b.onclick=()=>{const k=b.dataset.tl,t=TL[k];$("#tl").innerHTML=`<div class="v ${k}"><b>${esc(t[0])}</b><div>${esc(t[1])}</div>${k=="bad"&&elder?"<div>Co-pilot alert sent to your trusted family contact (simulated).</div>":""}</div>`;say(t[0]);setTimeout(()=>say(t[1],1),100)});
+const P=[["Digital arrest","Trust registry warning","Reality check, hang up","Report with script log"],["Fake org or job","Handle vs claim check","Mismatch flag","Evidence bundle"],["Elder targeting","Elder Safe Mode","Voice and family alert","Guardian summary"],["Sextortion and deepfake","Local hash, blur","Do not pay, log threat","Hash for platform blocking"],["Malicious APK","Permission alerts","Quarantine concept","Forensic capture"],["QR and collect traps","Intent check","Warn before PIN","Txn ID report"],["Screen-share takeover","Call + screen-share rule","Safety lock","Bank and 1930 call"],["SIM swap hijack","Session anomaly check","Device key concept","Account recovery steps"],["Phishing and fake care","URL inspection","Official channel check","Domain evidence"],["Loan-app harassment","Permission review","Contact log","Harassment report"],["Panic and delay","Calm guide","1-tap Golden Hour","1930 and NCRP packet"],["Lost evidence, repeat gangs","Local locker","Capture anchors","UPI IDs, hashes, domains"]];
+$("#mx").innerHTML="<tr><th>Problem</th><th>Before</th><th>During</th><th>After</th></tr>"+P.map((r,i)=>"<tr>"+r.map((c,j)=>"<td>"+(j?"":(i+1)+". ")+c+"</td>").join("")+"</tr>").join("");
+$("#honest").innerHTML="<tr><th>Capability</th><th>Status</th></tr>"+[["QR, UPI, URL checks","live"],["ECDSA signed demo payloads","live"],["Local SHA-256 hashing and vault","live"],["AI image heuristics","live"],["Web Bluetooth picker","live"],["Report packager","live"],["Real trust registry, backend","plan"],["Call and screen-share detection","plan"],["APK scanning, background BLE sweep","plan"],["Platform hash-sharing, bank APIs","plan"]].map(r=>`<tr><td>${r[0]}</td><td><span class="tag ${r[1]}">${r[1]=="live"?"working prototype":"planned native or backend"}</span></td></tr>`).join("");
+/* verifier */
+let KEY,SIGS={};
+(async()=>{try{const k=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"]);KEY=k;const pl=JSON.stringify({org:"Kerala Police Cyber Cell (demo)",handle:"keralapolice@demo",exp:"2027-12-31"});const sg=await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},k.privateKey,new TextEncoder().encode(pl));SIGS.s1="SDSIGNED:"+btoa(pl)+"."+btoa(String.fromCharCode(...new Uint8Array(sg)))}catch(e){SIGS.s1="SDSIGNED:unavailable"}})();
+const SAMPLE={s2:"upi://pay?pa=rahul1234@okbank&pn=Kerala%20Police%20Fine&am=5000&cu=INR",s3:"http://rto-challan-kerala.xyz/refund/Challan.apk"};
+$$("[data-s]").forEach(b=>b.onclick=()=>{$("#vin").value=SAMPLE[b.dataset.s]||SIGS.s1;});
+function verdict(c,t,rs){$("#vout").innerHTML=`<div class="v ${c}"><b>${t}</b><ul>${rs.map(r=>"<li>"+esc(r)+"</li>").join("")}</ul></div>`;say(t+". "+rs[0])}
+async function verify(s){s=s.trim();if(!s)return verdict("warn","Nothing to check",["Paste a payload or choose a QR image."]);
+if(s.startsWith("SDSIGNED:")){try{const[a,b]=s.slice(9).split(".");const pl=atob(a),sg=Uint8Array.from(atob(b),c=>c.charCodeAt(0));const ok=await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},KEY.publicKey,sg,new TextEncoder().encode(pl));const o=JSON.parse(pl);return ok?verdict("ok","VERIFIED",["Signature matches the demo registry key.","Organisation: "+o.org,"Handle: "+o.handle,"Real use needs a government-run registry. This key was made in your browser."]):verdict("bad","UNVERIFIED",["Signature does not match. The payload was altered or forged."])}catch(e){return verdict("bad","UNVERIFIED",["Signed payload is malformed or the registry key is unavailable."])}}
+const rs=[];let lv="ok";const bump=l=>{if(l=="bad"||(l=="warn"&&lv=="ok"))lv=l};
+if(/^upi:\/\//i.test(s)){const q=new URLSearchParams(s.split("?")[1]||"");const pa=q.get("pa")||"",pn=q.get("pn")||"";rs.push("UPI payee address: "+(pa||"missing"));if(/(police|cbi|rbi|customs|court|bank|government|income\s?tax)/i.test(pn)){bump("bad");rs.push("Payee name claims an authority ("+pn+") but the address is not in the trust registry.")}
+if(/^\d{10}@|\d{4,}@(ok|ybl|paytm|ibl|axl)/i.test(pa)){bump("warn");rs.push("Looks like a personal handle. Authorities do not collect fines on personal UPI IDs.")}if(q.get("am")){bump("warn");rs.push("A fixed amount is pre-filled: "+q.get("am")+". Never pay to receive money.")}if(lv=="ok")rs.push("No obvious red flags, but verify the payee by name in your UPI app.")}
+else if(/^https?:\/\//i.test(s)||/\.[a-z]{2,}/i.test(s)){let u;try{u=new URL(/^https?:/i.test(s)?s:"http://"+s)}catch(e){return verdict("warn","Invalid link",["This is not a readable URL."])}
+rs.push("Host: "+u.hostname);if(u.protocol=="http:"){bump("warn");rs.push("Not using HTTPS.")}if(/\.(xyz|top|click|buzz|loan|icu|work)$/i.test(u.hostname)){bump("warn");rs.push("Domain ending often used in throwaway scam sites.")}if(/\.apk$/i.test(u.pathname)){bump("bad");rs.push("Links to an Android app file. Banks and RTO never send APKs. Do not install.")}if(/xn--/.test(u.hostname)||/^\d+\.\d+\.\d+\.\d+$/.test(u.hostname)){bump("bad");rs.push("Lookalike or raw IP address host.")}if(/(challan|refund|kyc|reward|parivahan|rto)/i.test(u.href)){bump("warn");rs.push("Contains a common bait word (challan, refund, KYC, reward).")}if(lv=="ok")rs.push("No obvious red flags. Type the official address yourself to be sure.")}
+else{bump("warn");rs.push("Plain text with no link or payment details. Treat any request for money or OTP as suspicious.")}
+verdict(lv=="ok"?"warn":lv,lv=="bad"?"WARNING: HIGH RISK":lv=="warn"?"UNVERIFIED":"UNVERIFIED",rs)}
+$("#vgo").onclick=()=>verify($("#vin").value);
+$("#qrf").onchange=e=>{const f=e.target.files[0];if(!f)return;if(typeof jsQR!="function")return verdict("warn","QR reader offline",["The QR library did not load. Paste the QR text instead."]);const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=im.width;c.height=im.height;const x=c.getContext("2d");x.drawImage(im,0,0);const r=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height);if(r){$("#vin").value=r.data;verify(r.data)}else verdict("warn","No QR found",["Try a sharper, closer image."])};im.src=URL.createObjectURL(f)};
+/* image forensics */
+let cur=null;
+$("#imf").onchange=e=>{cur=e.target.files[0];if(!cur)return;const p=$("#pv");p.src=URL.createObjectURL(cur);p.hidden=false};
+$("#bl").onclick=e=>{const o=!$("#pv").classList.contains("blur");$("#pv").classList.toggle("blur",o);e.target.textContent="Privacy blur: "+(o?"on":"off")};
+function aHash(im){const c=document.createElement("canvas");c.width=c.height=8;const x=c.getContext("2d");x.drawImage(im,0,0,8,8);const d=x.getImageData(0,0,8,8).data;let g=[],s=0;for(let i=0;i<256;i+=4){const v=(d[i]+d[i+1]+d[i+2])/3;g.push(v);s+=v}const m=s/64;return parseInt(g.map(v=>v>m?1:0).join("").slice(0,32),2).toString(16).padStart(8,"0")}
+$("#hb").onclick=async()=>{if(!cur){$("#hash").textContent="Choose an image first.";return}const b=await cur.arrayBuffer();const h=await sha(b);const im=$("#pv");$("#hash").textContent="File: "+cur.name+" ("+cur.size+" bytes)\nSHA-256: "+h+"\nPerceptual (aHash, partial): "+aHash(im)+"\nRaw image uploaded: no. Hash computed on this device.\nNote: SHA-256 changes if the file is edited or re-compressed. Perceptual hashes survive small edits."};
+$("#ai").onclick=async()=>{if(!cur)return $("#aiout").innerHTML='<div class="v warn"><b>Choose an image first</b></div>';const b=new Uint8Array(await cur.arrayBuffer());const im=$("#pv");const w=im.naturalWidth,h=im.naturalHeight,rs=[];let sc=0;
+const txt=new TextDecoder("latin1").decode(b.slice(0,60000));const exif=/Exif\0\0/.test(txt)||/Make|Model/.test(txt);
+if(/(Midjourney|DALL|Stable Diffusion|Firefly|c2pa|jumb|ComfyUI|parameters)/i.test(txt)){sc+=3;rs.push("Metadata names an AI tool or a content credential.")}
+if(!exif&&/jpe?g/i.test(cur.type)){sc+=1;rs.push("JPEG has no camera EXIF. Social apps also strip this, so it is weak evidence.")}else if(exif){sc-=2;rs.push("Camera-style EXIF found. Cameras usually leave this, but it can be copied.")}
+if(w==h&&[512,768,1024,1536,2048].includes(w)){sc+=2;rs.push("Square size "+w+" matches common AI generator output.")}
+const c=document.createElement("canvas");c.width=64;c.height=64;const x=c.getContext("2d");x.drawImage(im,0,0,64,64);const d=x.getImageData(0,0,64,64).data;let n=0;for(let i=4;i<d.length;i+=4)n+=Math.abs(d[i]-d[i-4]);n/=(d.length/4);rs.push("Pixel noise level: "+n.toFixed(1)+(n<4?" (very smooth, common in AI skin)":" (natural variation)"));if(n<4)sc+=1;
+const k=sc>=3?["bad","Likely AI-Generated",Math.min(80,50+sc*7)]:sc<=-1?["ok","Likely Real / No AI Indicators Detected",60]:["warn","Inconclusive",45];
+$("#aiout").innerHTML=`<div class="v ${k[0]}"><b>${k[1]}</b> · confidence ${k[2]}%<ul>${rs.map(r=>"<li>"+esc(r)+"</li>").join("")}</ul><div class="sub">No heuristic is proof. Cropping, screenshots and compression change every signal. Confidence is capped on purpose.</div></div>`;say(k[1])};
+function drawLog(){const l=store.g("sd_threats",[]);$("#vl").textContent=l.length?l.map(e=>e.t+" | "+e.h+" | "+e.p+" | "+e.n).join("\n"):"No entries yet."}
+$("#vs").onclick=()=>{const l=store.g("sd_threats",[]);l.push({t:new Date().toLocaleString(),h:$("#vh").value||"-",p:$("#vp").value||"-",n:$("#vn").value||"-"});store.s("sd_threats",l);drawLog();$("#vn").value=""};drawLog();
+/* bluetooth */
+$("#bgo").onclick=async()=>{const o=$("#bout");if(!navigator.bluetooth){o.innerHTML='<div class="v warn"><b>Not supported</b><br>Use Chrome or Edge over HTTPS or localhost. iPhone Safari does not support Web Bluetooth.</div>';return}
+try{const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true});o.innerHTML=`<div class="v ok"><b>${esc(d.name||"Unnamed device")}</b><br>ID: ${esc(d.id)}<br>GATT connected: ${d.gatt&&d.gatt.connected?"yes":"no"}</div>`}catch(e){o.innerHTML=`<div class="v warn"><b>${e.name=="NotFoundError"?"No device chosen":"Could not connect"}</b><br>${esc(e.message)}</div>`}};
+/* game */
+const cv=$("#cv"),cx=cv.getContext("2d");let G,raf,best=store.g("sd_best",0);$("#bs").textContent=best;
+const TIPS=["Never share your OTP or UPI PIN. Nobody legitimate asks.","Police do not make arrests over video calls.","A QR scan is for paying, never for receiving.","Banks never send APK files."];
+function init(){G={p:{x:180,y:180},d:{x:20,y:20,stun:0},c:[],t:[],s:0,sp:2.2,f:0,k:{},run:true};for(let i=0;i<5;i++)spawn("c");spawn("t")}
+function spawn(k){(k=="c"?G.c:G.t).push({x:20+Math.random()*320,y:20+Math.random()*320})}
+function step(){const g=G;g.f++;const sp=3;if(g.k.l)g.p.x-=sp;if(g.k.r)g.p.x+=sp;if(g.k.u)g.p.y-=sp;if(g.k.d)g.p.y+=sp;g.p.x=Math.max(8,Math.min(352,g.p.x));g.p.y=Math.max(8,Math.min(352,g.p.y));
+g.sp=2.2+g.f/1800;if(g.d.stun>0)g.d.stun--;else{const dx=g.p.x-g.d.x,dy=g.p.y-g.d.y,m=Math.hypot(dx,dy)||1;g.d.x+=dx/m*g.sp*.9;g.d.y+=dy/m*g.sp*.9}
+if(g.f%6==0)g.s+=1;
+g.c=g.c.filter(c=>{if(Math.hypot(c.x-g.p.x,c.y-g.p.y)<14){g.s+=10;spawn("c");return false}return true});
+g.t=g.t.filter(t=>{if(Math.hypot(t.x-g.p.x,t.y-g.p.y)<14){g.s+=25;g.d.stun=90;const dx=g.d.x-g.p.x,dy=g.d.y-g.p.y,m=Math.hypot(dx,dy)||1;g.d.x=Math.max(10,Math.min(350,g.d.x+dx/m*90));g.d.y=Math.max(10,Math.min(350,g.d.y+dy/m*90));spawn("t");return false}return true});
+if(Math.hypot(g.d.x-g.p.x,g.d.y-g.p.y)<15){g.run=false;if(g.s>best){best=g.s;store.s("sd_best",best);$("#bs").textContent=best}$("#gov").innerHTML=`<div class="v bad"><b>Game over. Score ${g.s}</b><br>Tip: ${TIPS[g.s%TIPS.length]}<br><button class="btn" id="pa" style="margin-top:8px">Play again</button></div>`;$("#pa").onclick=start;say("Game over. "+TIPS[g.s%TIPS.length])}}
+function draw(){const g=G;cx.clearRect(0,0,360,360);cx.strokeStyle="#0f3f3c";for(let i=0;i<=360;i+=30){cx.beginPath();cx.moveTo(i,0);cx.lineTo(i,360);cx.moveTo(0,i);cx.lineTo(360,i);cx.stroke()}
+g.c.forEach(c=>{cx.fillStyle="#e8b84a";cx.beginPath();cx.arc(c.x,c.y,7,0,7);cx.fill()});g.t.forEach(t=>{cx.strokeStyle="#5eead4";cx.lineWidth=3;cx.strokeRect(t.x-8,t.y-8,16,16)});
+cx.fillStyle="#5eead4";cx.shadowColor="#5eead4";cx.shadowBlur=14;cx.fillRect(g.p.x-8,g.p.y-8,16,16);cx.fillStyle=g.d.stun>0?"#9fc3bd":"#ff6b57";cx.shadowColor="#ff6b57";cx.beginPath();cx.arc(g.d.x,g.d.y,11,0,7);cx.fill();cx.shadowBlur=0;$("#sc").textContent=g.s}
+function loop(){if(!G.run)return;step();draw();raf=requestAnimationFrame(loop)}
+function start(){cancelAnimationFrame(raf);$("#gov").innerHTML="";init();loop()}
+const KM={ArrowLeft:"l",a:"l",ArrowRight:"r",d:"r",ArrowUp:"u",w:"u",ArrowDown:"d",s:"d"};
+addEventListener("keydown",e=>{const k=KM[e.key];if(k&&G){G.k[k]=1;if($("#game").classList.contains("on"))e.preventDefault()}});addEventListener("keyup",e=>{const k=KM[e.key];if(k&&G)G.k[k]=0});
+$$("[data-d]").forEach(b=>{const d=b.dataset.d;const on=e=>{e.preventDefault();if(d=="p"){start();return}if(!G||!G.run)start();G.k[d]=1},off=e=>{e.preventDefault();if(G&&d!="p")G.k[d]=0};b.addEventListener("pointerdown",on);["pointerup","pointerleave","pointercancel"].forEach(v=>b.addEventListener(v,off))});
+init();G.run=false;draw();
+/* practice */
+const Q=[["A caller says you are under digital arrest and must stay on video. You should:",["Stay and obey","Hang up and call 1930 or the local police",["Send money to prove innocence"]],1],["A stranger sends a QR to receive refund money. You should:",["Scan and enter PIN","Refuse. Paying QR codes never receive money","Share the QR"],1],["An app file arrives as Challan.apk on WhatsApp. You should:",["Install it","Delete it and report it","Forward it"],1]];
+let qi=0;function day(){return new Date().toISOString().slice(0,10)}
+function coins(){const c=store.g("sd_coins",{d:day(),n:0});return c.d==day()?c:{d:day(),n:0}}
+function qshow(){$("#cn").textContent=coins().n;const q=Q[qi%Q.length];$("#qz").innerHTML=`<p><b>${q[0]}</b></p>`+q[1].flat().map((o,i)=>`<button class="pill" data-a="${i}" style="display:block;width:100%;text-align:left;margin-bottom:6px">${o}</button>`).join("")+'<div id="qr"></div>';
+$$("[data-a]").forEach(b=>b.onclick=()=>{const c=coins();const ok=+b.dataset.a==q[2];let m=ok?"Correct.":"Not quite. The safe choice is highlighted next time.";if(ok){if(c.n>=50)m+=" Daily coin cap reached.";else{c.n=Math.min(50,c.n+10);store.s("sd_coins",c);m+=" +10 Shield Coins."}}$("#qr").innerHTML=`<div class="v ${ok?"ok":"warn"}">${m}</div><button class="btn" id="nq" style="margin-top:8px">Next</button>`;$("#cn").textContent=coins().n;$("#nq").onclick=()=>{qi++;qshow()}})}
+qshow();
+/* golden hour */
+const CATS=["Digital arrest","Fake job or investment","Sextortion or deepfake","Malicious APK","QR or collect trap","Screen-share takeover","SIM swap or account hijack","Phishing or fake customer care","Loan-app harassment","Other"];
+$("#f1").innerHTML=CATS.map(c=>"<option>"+c+"</option>").join("");
+let T=3600,tm=null;function clk(){const m=String(Math.floor(T/60)).padStart(2,"0"),s=String(T%60).padStart(2,"0");$("#clk").textContent=m+":"+s;$("#cb").style.width=(T/36)+"%"}
+$("#gs").onclick=()=>{clearInterval(tm);T=3600;clk();tm=setInterval(()=>{T--;clk();if(T<=0)clearInterval(tm)},1000);$("#gs").textContent="Restart";say("Golden hour started. Call 1930 now.")};
+let R=null;
+$("#rg").onclick=()=>{R={generated:new Date().toISOString(),category:$("#f1").value,incidentTime:$("#f2").value||"not given",reference:$("#f3").value||"not given",suspect:$("#f4").value||"not given",summary:$("#f5").value||"not given",language:$("#f6").value,goldenHourRemaining:$("#clk").textContent,next:["Call 1930 now","File at cybercrime.gov.in","Keep screenshots and chats","Tell your bank to freeze the transaction"]};store.s("sd_report",R);$("#rep").textContent=JSON.stringify(R,null,2)};
+$("#rc").onclick=async()=>{if(!R)$("#rg").click();try{await navigator.clipboard.writeText($("#rep").textContent);$("#rc").textContent="Copied"}catch(e){$("#rc").textContent="Select text to copy"}setTimeout(()=>$("#rc").textContent="Copy",1800)};
+$("#rd").onclick=()=>{if(!R)$("#rg").click();const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([$("#rep").textContent],{type:"application/json"}));a.download="s3-defence-report.json";a.click()};
+const sv=store.g("sd_report",null);if(sv){R=sv;$("#rep").textContent=JSON.stringify(sv,null,2)}else $("#rep").textContent="Your report will appear here.";
+clk();setTimeout(sizeNav,300);
+let lang=store.g("sd_lang","en");
+const ML={"Home":"ഹോം","Verifier":"പരിശോധിക്കുക","Image & Vault":"ചിത്രം & സുരക്ഷ","Nearby":"സമീപത്തെ ഉപകരണം","Packet Escape":"പാക്കറ്റ് എസ്കേപ്","Golden Hour":"ഗോൾഡൻ അവർ","Scams attack people, not encryption.":"തട്ടിപ്പുകാർ ആളുകളെയാണ് ആക്രമിക്കുന്നത്, എൻക്രിപ്ഷനെയല്ല.","Check a QR or UPI":"QR / UPI പരിശോധിക്കുക","I was scammed":"എനിക്ക് തട്ടിപ്പ് പറ്റി","Traffic-light check":"സിഗ്നൽ പരിശോധന","Sign in by role":"റോൾ അനുസരിച്ച് സൈൻ ഇൻ","Sign in":"സൈൻ ഇൻ","Continue as guest":"അതിഥിയായി തുടരുക","Verify":"പരിശോധിക്കുക","Analyse":"വിശകലനം ചെയ്യുക","Start countdown":"കൗണ്ട്ഡൗൺ തുടങ്ങുക","Call 1930":"1930 വിളിക്കുക","Build report":"റിപ്പോർട്ട് ഉണ്ടാക്കുക","Copy":"കോപ്പി","Download JSON":"ഡൗൺലോഡ്","Incident report":"സംഭവ റിപ്പോർട്ട്","Save entry":"സേവ് ചെയ്യുക","Pick a Bluetooth device":"ബ്ലൂടൂത്ത് ഉപകരണം തിരഞ്ഞെടുക്കുക","Nearby device check":"സമീപത്തെ ഉപകരണ പരിശോധന","AI image check":"AI ചിത്ര പരിശോധന","Anti-extortion hash vault":"ഭീഷണി തടയൽ വാൾട്ട്","Threat log":"ഭീഷണി രേഖ","Counter-scam practice":"തട്ടിപ്പ് പരിശീലനം","Your name":"നിങ്ങളുടെ പേര്","Your role":"നിങ്ങളുടെ റോൾ","Hash selected image":"ചിത്രം ഹാഷ് ചെയ്യുക","12 scams: what to do, step by step":"12 തട്ടിപ്പുകൾ: ചെയ്യേണ്ടത് ഘട്ടം ഘട്ടമായി","Next":"അടുത്തത്"};
+const PR=[["Digital arrest (fake police or CBI call)","ഡിജിറ്റൽ അറസ്റ്റ്","No agency arrests or questions anyone on a video call or takes money to clear a case. Tell the elders at home.","Hang up. Look up the police station number yourself and call it. Tell a family member.","Call 1930. Note the caller number and any UPI IDs.","Do not stay on video, pay, or share Aadhaar or OTP.","പോലീസ് വീഡിയോ കോളിൽ അറസ്റ്റ് ചെയ്യില്ല. കോൾ കട്ട് ചെയ്യുക."],
+["Fake jobs, investments and sweet talk","വ്യാജ ജോലി, നിക്ഷേപം","Search the company yourself. Real employers never charge you to start work.","Pause when asked to pay a personal account. Ask for an official email and check it.","Stop paying. Screenshot chats. Report the account ID to 1930.","Do not pay one more fee to get earnings back.","ജോലിക്കായി പണം ചോദിച്ചാൽ തട്ടിപ്പാണ്."],
+["Elders and low-literacy targeting","മുതിർന്നവരെ ലക്ഷ്യമിടൽ","Turn on Elder Safe Mode, agree a family code word, and set a UPI limit.","Say I will call you back, then ring a family member.","Talk without blame and report together.","Do not scold. Shame stops people reporting.","ഒറ്റയ്ക്ക് തീരുമാനിക്കരുത്. വീട്ടുകാരെ വിളിക്കുക."],
+["Photo blackmail (sextortion, morphed or AI images)","ഫോട്ടോ ഭീഷണി","Keep profiles private and limit who can see your photos.","Stop replying. Screenshot the threats and the profile. Do not pay.","Save the image hash in the Vault. Report to 1930 and the platform. StopNCII can block it on supporting platforms.","Do not pay. It brings more demands.","പണം കൊടുക്കരുത്. ഭീഷണി സ്ക്രീൻഷോട്ട് എടുക്കുക."],
+["Fake APK and spyware","വ്യാജ APK","Install apps only from Play Store. Keep unknown sources off.","If a file ends in .apk, do not open it. If already installed, switch on airplane mode.","Uninstall it, change passwords from another device, call your bank, report.","Do not install files sent as RTO challan or wedding invite.","WhatsApp-ൽ വരുന്ന APK ഇൻസ്റ്റാൾ ചെയ്യരുത്."],
+["QR and collect-request traps","QR, കളക്ട് ട്രാപ്പ്","Remember: you enter a PIN only to send money.","Read the name and amount before the PIN. Decline unknown collect requests.","Call your bank and 1930 with the transaction ID.","Do not scan a QR to receive money.","പണം കിട്ടാൻ PIN അടിക്കേണ്ടതില്ല."],
+["Screen-sharing takeover","സ്ക്രീൻ ഷെയർ","Do not keep AnyDesk or TeamViewer unless you need them.","End the call, close the app, turn off the internet.","Call the bank to block, change passwords, report.","Do not share your screen while a bank or OTP screen is open.","സ്ക്രീൻ ഷെയർ ചോദിച്ചാൽ കോൾ കട്ട് ചെയ്യുക."],
+["SIM swap and account hijack","സിം സ്വാപ്പ്","Turn on two-step verification on WhatsApp and email.","If your SIM suddenly loses network, call the operator from another phone.","Block the SIM, secure your accounts, tell the bank.","Do not share any OTP or WhatsApp 6-digit code.","OTP ആരോടും പറയരുത്."],
+["Phishing and fake customer care","വ്യാജ കസ്റ്റമർ കെയർ","Save official numbers from the bank app or your card.","Type the website yourself. Do not search for care numbers.","Change passwords, call the bank, report the link.","Do not tap SMS links or bank on free public Wi-Fi.","ലിങ്കിൽ ക്ലിക്ക് ചെയ്യരുത്."],
+["Loan-app harassment and doxxing","ലോൺ ആപ്പ് ഭീഷണി","Borrow only from RBI-registered lenders. Deny contacts and gallery access.","Stay calm. Threats to message your contacts are mostly a bluff. Record calls and messages.","Report to 1930. Tell close contacts calmly.","Do not borrow from another app to repay.","ഭീഷണിക്ക് വഴങ്ങി പണം കൊടുക്കരുത്."],
+["Panic, shame and delay","പേടിയും ലജ്ജയും","Save 1930 in your phone. Tell family they will not be blamed.","Breathe. Open the Golden Hour tab and call 1930 within the first hour.","File on cybercrime.gov.in. Small losses count too.","Do not hide it or wait.","ഉടൻ 1930 വിളിക്കുക. മറച്ചുവെക്കരുത്."],
+["Deleted chats and repeat offenders","തെളിവ് നഷ്ടപ്പെടൽ","Back up important chats. Phone numbers change, bank accounts do not.","Screenshot before they delete. Note UPI IDs and links.","Build the report in the Golden Hour tab. Keep original files.","Do not delete chats or uninstall apps before police copy the evidence.","ചാറ്റ് ഡിലീറ്റ് ചെയ്യരുത്. സ്ക്രീൻഷോട്ട് എടുക്കുക."]];
+function renderP(){const m=lang=="ml",L=m?["മുമ്പ്","നടക്കുമ്പോൾ","ശേഷം","ചെയ്യരുത്"]:["Before","During","After","Don't"];$("#mx").innerHTML=PR.map((p,i)=>`<details class="pr"><summary>${i+1}. ${esc(m?p[1]:p[0])}</summary><div>${m?`<p><b>${esc(p[6])}</b></p>`:""}<p><b class="b">${L[0]}:</b> ${esc(p[2])}</p><p><b class="d">${L[1]}:</b> ${esc(p[3])}</p><p><b class="a">${L[2]}:</b> ${esc(p[4])}</p><p><b class="x">${L[3]}:</b> ${esc(p[5])}</p></div></details>`).join("")}
+function applyLang(){document.documentElement.lang=lang=="ml"?"ml":"en";$$("*").forEach(e=>{if(e.children.length)return;const t=e.dataset.en||e.textContent.trim();if(ML[t]){e.dataset.en=t;e.textContent=lang=="ml"?ML[t]:t}});renderP();sizeNav()}
+$("#lang").onclick=()=>{lang=lang=="en"?"ml":"en";store.s("sd_lang",lang);applyLang()};applyLang();
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+$("#ai").onclick=async()=>{const o=$("#aiout");if(!cur)return o.innerHTML='<div class="v warn"><b>Choose an image first</b></div>';
+const st=["Reading file details","Checking image size","Measuring pixel texture","Comparing blocks"];for(let i=0;i<4;i++){o.innerHTML=`<div class="v warn"><b>${st[i]}...</b><div class="bar"><i style="width:${(i+1)*25}%"></i></div></div>`;await sleep(380)}
+const b=new Uint8Array(await cur.arrayBuffer()),im=$("#pv"),w=im.naturalWidth,h=im.naturalHeight,S=[];let sc=0;const add=(v,t)=>{sc+=v;S.push(t)};
+const txt=new TextDecoder("latin1").decode(b.slice(0,200000));
+if(/(Midjourney|DALL.?E|Stable Diffusion|Firefly|ComfyUI|NovelAI|Imagen|Gemini|Flux|OpenAI|AI generated)/i.test(txt))add(5,"File data names an AI tool.");
+if(/c2pa|jumb/i.test(txt))add(1,"Has a content credential. Check who signed it.");
+const cam=/(Exif\0\0)/.test(txt)&&/(Make|Model|ExposureTime|FNumber|ISO)/.test(txt);
+if(cam)add(-3,"Camera details found (maker, exposure). Real cameras leave these.");else add(/png|webp/i.test(cur.type)?1:1.5,"No camera details in the file. AI tools and social apps both remove them.");
+const K=[[1024,1024],[1024,1792],[1792,1024],[1344,768],[768,1344],[832,1216],[1216,832],[1152,896],[896,1152],[1536,1536],[512,512],[768,768],[1024,1536],[1536,1024]];
+if(K.some(k=>k[0]==w&&k[1]==h))add(2.5,"Size "+w+"x"+h+" is a common AI output size.");else if(w%64==0&&h%64==0)add(1.5,"Both sides are multiples of 64, typical for AI models.");else add(-.5,"Size "+w+"x"+h+" is not a typical AI size.");
+const N=96,c=document.createElement("canvas");c.width=c.height=N;const x=c.getContext("2d");x.drawImage(im,0,0,N,N);const d=x.getImageData(0,0,N,N).data,g=[];for(let i=0;i<d.length;i+=4)g.push(.3*d[i]+.59*d[i+1]+.11*d[i+2]);
+let L=0,cnt=0;const bl=Array(16).fill(0),bc=Array(16).fill(0);for(let y=1;y<N-1;y++)for(let q=1;q<N-1;q++){const v=Math.abs(4*g[y*N+q]-g[y*N+q-1]-g[y*N+q+1]-g[(y-1)*N+q]-g[(y+1)*N+q]);L+=v;cnt++;const k=Math.floor(y/24)*4+Math.floor(q/24);bl[k]+=v;bc[k]++}
+L/=cnt;const bm=bl.map((v,i)=>v/(bc[i]||1)),mu=bm.reduce((a,v)=>a+v,0)/16,cv2=Math.sqrt(bm.reduce((a,v)=>a+(v-mu)**2,0)/16)/(mu||1);
+if(L<3.5)add(2,"Surface is very smooth (texture "+L.toFixed(1)+"). Common in AI skin and backgrounds.");else if(L<5.5)add(1,"Surface is fairly smooth (texture "+L.toFixed(1)+").");else if(L>9)add(-1.5,"Rich natural grain (texture "+L.toFixed(1)+").");else S.push("Texture level "+L.toFixed(1)+" is in the normal range.");
+if(cv2<.35)add(1,"Texture is unusually even across the whole picture.");
+const p=1/(1+Math.exp(-(sc-2.5)/1.6)),pc=Math.max(4,Math.min(96,Math.round(p*100)));
+const k=pc>=70?["bad","Likely AI-Generated"]:pc<=30?["ok","Likely Real / No AI Indicators Detected"]:["warn","Inconclusive"];
+o.innerHTML=`<div class="v ${k[0]}"><b>${k[1]}</b><div class="big" id="pcn">0%</div><div class="sub">chance this is AI-made</div><div class="bar" style="height:16px;margin:8px 0"><i id="mt" style="width:0%"></i></div><ul>${S.map(r=>"<li>"+esc(r)+"</li>").join("")}</ul><div class="sub">This is a estimate from file clues and texture, not proof. Screenshots, crops and heavy compression change the result. A professional lab or a trained AI detector is needed for certainty.</div></div>`;
+requestAnimationFrame(()=>{$("#mt").style.width=pc+"%"});let n=0;const iv=setInterval(()=>{n+=Math.max(1,Math.ceil(pc/25));if(n>=pc){n=pc;clearInterval(iv)}$("#pcn").textContent=n+"%"},40);say(k[1]+", "+pc+" percent")};
+const bo=$("#bout"),dm=document.createElement("button");dm.className="btn ghost";dm.textContent="Show demo scan (simulated)";dm.style.margin="8px 0 0 8px";$("#bgo").after(dm);
+dm.onclick=()=>{bo.innerHTML='<div class="v warn"><b>Simulated result for the demo</b><ul><li>Headphones-X1 · signal strong · known device</li><li>Unnamed BLE tag · signal weak · unknown, could be a tracker</li><li>Smart-Watch-7 · signal medium · known device</li></ul><div class="sub">These are made-up examples. A real scan needs the hosted file in Chrome or a native app.</div></div>'};
+$("#bgo").onclick=async()=>{const fr=window.self!==window.top,hint="Open this file on its own web address (Vercel or localhost) in Chrome or Edge, not inside another app or frame. Web Bluetooth does not run inside embedded pages.";if(!navigator.bluetooth){bo.innerHTML=`<div class="v warn"><b>Bluetooth not available</b><br>${hint}</div>`;return}
+try{const dv=await navigator.bluetooth.requestDevice({acceptAllDevices:true});bo.innerHTML=`<div class="v ok"><b>${esc(dv.name||"Unnamed device")}</b><br>ID: ${esc(dv.id)}<br>GATT connected: ${dv.gatt&&dv.gatt.connected?"yes":"no"}</div>`}catch(e){const blocked=e.name=="SecurityError"||(e.name=="NotAllowedError"&&fr);bo.innerHTML=`<div class="v warn"><b>${blocked?"Bluetooth permission denied here":e.name=="NotFoundError"?"No device chosen":"Could not connect"}</b><br>${blocked?hint:esc(e.message)}</div>`}};
+(()=>{const mem=navigator.deviceMemory,cores=navigator.hardwareConcurrency,lite=(mem&&mem<=2)||(cores&&cores<=2);if(lite)document.body.classList.add("lite");$("#dev").textContent="RAM: "+(mem?mem+" GB or more (browser rounds, max 8)":"hidden by this browser")+"\nCPU threads: "+(cores||"hidden")+"\nScreen: "+screen.width+"x"+screen.height+"\nPlatform: "+(navigator.userAgentData?.platform||navigator.platform||"unknown")+"\nMode: "+(lite?"Lite (animations off for low memory)":"Standard")})();
+let AT;const arc=$("#arc");
+$("#g1").onclick=()=>{clearInterval(AT);let sc=0,t=30,lv=3;arc.innerHTML='<div class="row" style="justify-content:space-between"><b>🦉 Score <span id="ss">0</span></b><b>⏱ <span id="st">30</span></b><b>❤ <span id="sl">3</span></b></div><div class="sgrid" id="sg"></div><p class="sub">Tap the 👹 scam senders. Leave the 🙂 safe ones alone.</p>';const g=$("#sg");for(let i=0;i<9;i++){const b=document.createElement("button");b.onclick=()=>{if(!b.dataset.k)return;if(b.dataset.k=="s")sc+=10;else{lv--;$("#sl").textContent=lv}b.textContent=b.dataset.k=="s"?"💥":"😢";b.dataset.k="";$("#ss").textContent=sc};g.append(b)}
+AT=setInterval(()=>{t--;$("#st").textContent=t;[...g.children].forEach(b=>{b.textContent="";b.dataset.k=""});const b=g.children[Math.floor(Math.random()*9)],s=Math.random()<.65;b.textContent=s?"👹":"🙂";b.dataset.k=s?"s":"f";b.classList.add("pop");setTimeout(()=>b.classList.remove("pop"),300);if(t<=0||lv<=0){clearInterval(AT);arc.innerHTML=`<div class="v ${lv>0?"ok":"warn"}"><b>${lv>0?"Time up!":"Out of lives"} Score ${sc}</b><br>Tip: ${TIPS[sc%TIPS.length]}</div>`}},900)};
+$("#g2").onclick=()=>{clearInterval(AT);const P=[["🎣","Phishing"],["🔐","OTP"],["👮","Fake cop"],["📵","SIM swap"]];const C=P.flatMap((x,i)=>[[i,x[0]],[i,x[1]]]).sort(()=>Math.random()-.5);let a=null,mv=0,dn=0;arc.innerHTML='<b>Match each icon with its scam word. Moves: <span id="mm">0</span></b><div class="mgrid" id="mg"></div>';const g=$("#mg");C.forEach(c=>{const b=document.createElement("button");b.textContent="?";b.onclick=()=>{if(b.classList.contains("fl")||g.dataset.lock)return;b.classList.add("fl","pop");b.textContent=c[1];if(!a){a={b,c};return}mv++;$("#mm").textContent=mv;if(a.c[0]==c[0]){dn++;a=null;if(dn==4)arc.insertAdjacentHTML("beforeend",`<div class="v ok"><b>All matched in ${mv} moves!</b><br>Tip: ${TIPS[mv%TIPS.length]}</div>`)}else{g.dataset.lock=1;const p=a.b;a=null;setTimeout(()=>{p.classList.remove("fl");p.textContent="?";b.classList.remove("fl");b.textContent="?";delete g.dataset.lock},800)}};g.append(b)})};
+const C={lime:"#c9f36a",teal:"#58d7b1",navy:"#142633",or:"#ff9a66",red:"#ff6d74",blue:"#70bbff"};const gc=$("#gc"),gx=gc.getContext("2d"),WORDS=["FAKE KYC","OTP?","REFUND","APK","PRIZE","DIGITAL ARREST","LOAN"];
+let GM=null,GR=0,LK="",gb=store.g("sd_gbest",{sub:0,def:0});
+function stopG(){cancelAnimationFrame(GR);GM=null;$("#gov2").innerHTML=""}
+function hurt(){if(GM.sh>0)GM.sh--;else GM.lv--;GM.fl=8}
+function fire(a){const g=GM;if(!g||g.k!="def"||g.cd>0)return;a=Math.max(-2.9,Math.min(-.24,a));g.cd=10;g.a=a;g.p.push({x:180,y:395,vx:Math.cos(a)*9,vy:Math.sin(a)*9})}
+function ctl(c){const g=GM;if(!g)return;if(g.k=="sub"){if(c=="l")g.ln=Math.max(0,g.ln-1);if(c=="r")g.ln=Math.min(2,g.ln+1);if(c=="u"&&g.sl<=0)g.j=30;if(c=="d"&&g.j<=0)g.sl=30}else{if(c=="l")g.a=Math.max(-2.9,g.a-.15);if(c=="r")g.a=Math.min(-.24,g.a+.15);if(c=="u")fire(g.a)}}
+function stepG(){const g=GM;g.f++;if(g.fl>0)g.fl--;
+if(g.k=="sub"){g.sp=3+g.f/700;g.x+=(g.ln-g.x)*.25;if(g.j>0)g.j--;if(g.sl>0)g.sl--;if(g.f%Math.max(26,64-Math.floor(g.f/45))==0){const r=Math.random();g.ob.push({l:Math.floor(Math.random()*3),y:-30,t:r<.3?"b":r<.52?"j":r<.74?"s":"c",w:WORDS[Math.floor(Math.random()*7)]})}
+g.ob.forEach(o=>{o.y+=g.sp;if(!o.d&&o.y>315&&o.y<365&&o.l==Math.round(g.x)){if(o.t=="c"){o.d=1;g.sc+=10;g.sh=Math.min(3,g.sh+1)}else if(o.t=="b"||(o.t=="j"&&g.j<=0)||(o.t=="s"&&g.sl<=0)){o.d=1;hurt()}}});g.ob=g.ob.filter(o=>o.y<430&&!o.d);if(g.f%6==0)g.sc++}
+else{if(g.cd>0)g.cd--;if(g.f%Math.max(22,70-Math.floor(g.f/40))==0)g.t.push({x:24+Math.random()*312,y:-16,v:.8+g.f/2500+Math.random()*.5,w:WORDS[Math.floor(Math.random()*7)]});g.t.forEach(t=>t.y+=t.v);g.p.forEach(p=>{p.x+=p.vx;p.y+=p.vy});
+g.p.forEach(p=>g.t.forEach(t=>{if(!p.d&&!t.d&&Math.hypot(p.x-t.x,p.y-t.y)<22){p.d=t.d=1;g.cb++;g.sc+=10*(1+Math.floor(g.cb/3))}}));
+g.p=g.p.filter(p=>{const out=p.y<-10||p.x<-10||p.x>370;if(out&&!p.d)g.cb=0;return !p.d&&!out});g.t=g.t.filter(t=>{if(!t.d&&t.y>385){g.lv--;g.cb=0;g.fl=8;return false}return !t.d})}
+if(g.lv<=0)endG()}
+function drawG(){const g=GM;gx.fillStyle=g.fl>0?"#3a1a22":C.navy;gx.fillRect(0,0,360,420);gx.textAlign="center";gx.font="bold 11px sans-serif";
+if(g.k=="sub"){gx.strokeStyle="#1f594f";gx.lineWidth=2;[120,240].forEach(x=>{gx.beginPath();gx.moveTo(x,0);gx.lineTo(x,420);gx.stroke()});
+g.ob.forEach(o=>{const cx=60+o.l*120;if(o.t=="c"){gx.fillStyle=C.lime;gx.beginPath();gx.arc(cx,o.y,12,0,7);gx.fill();gx.fillStyle=C.navy;gx.fillText("S",cx,o.y+4)}else{const h=o.t=="j"?22:o.t=="s"?30:56;const y=o.t=="s"?o.y-28:o.y;gx.fillStyle=o.t=="b"?C.red:o.t=="j"?C.or:C.blue;gx.fillRect(cx-42,y,84,h);gx.fillStyle=C.navy;gx.fillText(o.t=="j"?"JUMP "+o.w:o.t=="s"?"SLIDE "+o.w:o.w,cx,y+h/2+4)}});
+const px=60+g.x*120,jy=g.j>0?-46*Math.sin(g.j/30*Math.PI):0;gx.fillStyle=C.lime;gx.beginPath();gx.arc(px,(g.sl>0?352:330)+jy,10,0,7);gx.fill();gx.strokeStyle=C.teal;gx.lineWidth=7;gx.lineCap="round";gx.beginPath();if(g.sl>0){gx.moveTo(px-22,360);gx.lineTo(px+12,360)}else{gx.moveTo(px,340+jy);gx.lineTo(px,366+jy)}gx.stroke();if(g.sh>0){gx.strokeStyle=C.lime;gx.lineWidth=2;gx.beginPath();gx.arc(px,348+jy,26,0,7);gx.stroke()}}
+else{gx.strokeStyle=C.red;gx.setLineDash([6,6]);gx.beginPath();gx.moveTo(0,385);gx.lineTo(360,385);gx.stroke();gx.setLineDash([]);
+g.t.forEach(t=>{gx.fillStyle=C.red;gx.beginPath();gx.arc(t.x,t.y,16,0,7);gx.fill();gx.fillStyle=C.navy;gx.fillText(t.w.slice(0,8),t.x,t.y+4)});gx.fillStyle=C.lime;g.p.forEach(p=>{gx.beginPath();gx.arc(p.x,p.y,5,0,7);gx.fill()});
+gx.save();gx.translate(180,400);gx.rotate(g.a+Math.PI/2);gx.fillStyle=C.teal;gx.fillRect(-6,-34,12,34);gx.restore();gx.fillStyle=C.lime;gx.beginPath();gx.arc(180,400,16,Math.PI,0);gx.fill()}
+$("#ghud").textContent="Score "+g.sc+"  ❤ "+g.lv+(g.k=="sub"?"  🛡 "+g.sh:"  Combo "+g.cb)}
+function loopG(){if(!GM)return;stepG();if(GM)drawG();GR=requestAnimationFrame(loopG)}
+function endG(){const g=GM;if(g.sc>(gb[g.k]||0)){gb[g.k]=g.sc;store.s("sd_gbest",gb)}$("#gbest").textContent=gb[g.k];cancelAnimationFrame(GR);const s=g.sc;GM=null;$("#gov2").innerHTML=`<div class="v bad"><b>Game over. Score ${s}</b><br>Tip: ${TIPS[s%TIPS.length]}<br><button class="btn" id="pa2" style="margin-top:8px">Play again</button></div>`;$("#pa2").onclick=()=>startG(LK);say("Game over. "+TIPS[s%TIPS.length])}
+function startG(k){stopG();LK=k;$("#gbest").textContent=gb[k]||0;GM=k=="sub"?{k,ln:1,x:1,j:0,sl:0,ob:[],sc:0,lv:3,sh:0,f:0,sp:3,fl:0}:{k,t:[],p:[],sc:0,lv:3,f:0,cb:0,a:-Math.PI/2,cd:0,fl:0};$("#gctl").style.display="grid";loopG()}
+$("#gsub").onclick=()=>startG("sub");$("#gdef").onclick=()=>startG("def");
+$$("[data-c]").forEach(b=>b.onclick=()=>ctl(b.dataset.c));
+addEventListener("keydown",e=>{if(!GM||!$("#game").classList.contains("on"))return;const m={ArrowLeft:"l",a:"l",ArrowRight:"r",d:"r",ArrowUp:"u",w:"u",ArrowDown:"d",s:"d"," ":"u"}[e.key];if(m){e.preventDefault();ctl(m)}});
+let sx=0,sy=0;gc.addEventListener("pointerdown",e=>{sx=e.clientX;sy=e.clientY;if(GM&&GM.k=="def"){const r=gc.getBoundingClientRect();fire(Math.atan2((e.clientY-r.top)*420/r.height-400,(e.clientX-r.left)*360/r.width-180))}});
+gc.addEventListener("pointerup",e=>{if(!GM||GM.k!="sub")return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>25)ctl(dx<0?"l":"r");else if(dy<-25)ctl("u");else if(dy>25)ctl("d");else ctl("u")});
+gx.fillStyle=C.navy;gx.fillRect(0,0,360,420);gx.fillStyle=C.lime;gx.textAlign="center";gx.font="bold 18px sans-serif";gx.fillText("Choose a game above",180,210);
+ML["Games"]="ഗെയിംസ്";if(lang=="ml")applyLang();
+function pj(l,y){const t=Math.max(0,(y+30)/460),s=.3+.7*t;return{x:180+(l-1)*120*s,y:140+t*270,s}}
+function runner(x,y,k,ph,mode){const c=gx;c.save();c.translate(x,y);c.scale(k,k);c.fillStyle="#0007";c.beginPath();c.ellipse(0,2,18,5,0,0,7);c.fill();if(mode==2){c.scale(1.15,.5)}c.lineCap="round";c.lineJoin="round";
+const leg=sd=>{const lf=mode==1?14:Math.max(0,Math.sin(ph+(sd>0?Math.PI:0)))*13;c.strokeStyle="#1c2b4a";c.lineWidth=8;c.beginPath();c.moveTo(sd*5,-30);c.lineTo(sd*6,-17-lf/2);c.lineTo(sd*6,-4-lf);c.stroke();c.fillStyle=C.lime;c.beginPath();c.ellipse(sd*6,-2-lf,6,3.5,0,0,7);c.fill()};
+const arm=(sd,col)=>{const sw=mode==1?-10:Math.sin(ph+(sd>0?0:Math.PI))*9;c.strokeStyle=col;c.lineWidth=6;c.beginPath();c.moveTo(sd*11,-50);c.lineTo(sd*15,-40-sw/2);c.lineTo(sd*13,-31-sw);c.stroke();c.fillStyle="#f1c27d";c.beginPath();c.arc(sd*13,-30-sw,3.5,0,7);c.fill()};
+leg(-1);leg(1);c.fillStyle=C.or;c.beginPath();c.roundRect?c.roundRect(-8,-54,16,20,4):c.rect(-8,-54,16,20);c.fill();c.strokeStyle=C.teal;c.lineWidth=20;c.beginPath();c.moveTo(0,-34);c.lineTo(0,-50);c.stroke();c.strokeStyle=C.lime;c.lineWidth=3;c.beginPath();c.moveTo(-9,-33);c.lineTo(9,-33);c.stroke();arm(-1,C.teal);arm(1,C.teal);
+c.fillStyle="#f1c27d";c.fillRect(-3,-60,6,8);c.fillStyle="#231815";c.beginPath();c.arc(0,-65,9.5,0,7);c.fill();c.fillStyle=C.red;c.fillRect(-9.5,-68,19,4);c.restore()}
+function drawG(){const g=GM,c=gx;c.save();if(g.fl>0)c.translate((Math.random()-.5)*7,(Math.random()-.5)*7);
+if(g.k=="sub"){const sk=c.createLinearGradient(0,0,0,150);sk.addColorStop(0,"#16314a");sk.addColorStop(1,"#ff9a66");c.fillStyle=sk;c.fillRect(0,0,360,150);c.fillStyle="#ffd6a8";c.beginPath();c.arc(250,108,26,0,7);c.fill();
+for(let i=0;i<9;i++){const bx=((i*60-g.f*.35)%540+540)%540-60,h=34+((i*37)%40);c.fillStyle=i%3?"#1b3f4d":"#22505a";c.fillRect(bx,140-h,44,h);if(i%4==0){c.beginPath();c.arc(bx+22,140-h,14,Math.PI,0);c.fill()}}
+c.fillStyle="#0f3a35";c.fillRect(0,140,360,280);c.fillStyle="#1d2f3a";c.beginPath();const a=pj(-.5,-30),b=pj(2.5,-30),a2=pj(-.5,440),b2=pj(2.5,440);c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.lineTo(b2.x,b2.y);c.lineTo(a2.x,a2.y);c.fill();
+c.lineWidth=2;for(const l of[-.5,.5,1.5,2.5]){c.strokeStyle=l%1&&(l==.5||l==1.5)?"#58d7b155":C.lime;c.beginPath();const off=(g.f*g.sp)%40;for(let y=-30-40+off;y<440;y+=40){if(l==.5||l==1.5){const p=pj(l,y),q=pj(l,y+18);c.moveTo(p.x,p.y);c.lineTo(q.x,q.y)}else if(y==-70+off){const p=pj(l,-30),q=pj(l,440);c.moveTo(p.x,p.y);c.lineTo(q.x,q.y)}}c.stroke()}
+c.textAlign="center";[...g.ob].sort((u,v)=>u.y-v.y).forEach(o=>{const p=pj(o.l,o.y),s=p.s,fs=Math.max(7,11*s);c.font="bold "+fs+"px sans-serif";
+if(o.t=="c"){const w=Math.abs(Math.cos(g.f*.1))*14*s+3;c.fillStyle=C.lime;c.beginPath();c.ellipse(p.x,p.y-24*s,w,15*s,0,0,7);c.fill();c.fillStyle=C.navy;c.fillText("S",p.x,p.y-20*s)}
+else if(o.t=="b"){c.fillStyle=C.red;c.fillRect(p.x-42*s,p.y-56*s,84*s,56*s);c.fillStyle="#ffffff30";c.fillRect(p.x-42*s,p.y-56*s,84*s,8*s);c.fillStyle=C.navy;c.fillText(o.w,p.x,p.y-26*s)}
+else if(o.t=="j"){c.fillStyle="#10202a";c.fillRect(p.x-40*s,p.y-22*s,6*s,22*s);c.fillRect(p.x+34*s,p.y-22*s,6*s,22*s);c.fillStyle=C.or;c.fillRect(p.x-42*s,p.y-22*s,84*s,12*s);c.fillStyle=C.navy;c.fillText("JUMP",p.x,p.y-12.5*s)}
+else{c.fillStyle="#10202a";c.fillRect(p.x-42*s,p.y-48*s,6*s,48*s);c.fillRect(p.x+36*s,p.y-48*s,6*s,48*s);c.fillStyle=C.blue;c.fillRect(p.x-42*s,p.y-50*s,84*s,16*s);c.fillStyle=C.navy;c.fillText("SLIDE",p.x,p.y-38*s)}});
+const p=pj(g.x,340),lift=g.j>0?46*Math.sin(g.j/30*Math.PI)*p.s:0;runner(p.x,p.y-lift,p.s*1.1,g.f*.32,g.j>0?1:g.sl>0?2:0);if(g.sh>0){c.strokeStyle=C.lime;c.lineWidth=2;c.beginPath();c.arc(p.x,p.y-lift-30*p.s,34*p.s,0,7);c.stroke()}}
+else{const sk=c.createLinearGradient(0,0,0,420);sk.addColorStop(0,"#0f2a3d");sk.addColorStop(1,"#1f594f");c.fillStyle=sk;c.fillRect(0,0,360,420);c.strokeStyle=C.red;c.lineWidth=2;c.setLineDash([6,6]);c.beginPath();c.moveTo(0,385);c.lineTo(360,385);c.stroke();c.setLineDash([]);c.textAlign="center";c.font="bold 9px sans-serif";
+g.t.forEach(t=>{c.fillStyle=C.red;c.beginPath();c.arc(t.x,t.y,16,0,7);c.fill();c.fillStyle="#fff";c.fillRect(t.x-8,t.y-6,5,5);c.fillRect(t.x+3,t.y-6,5,5);c.fillStyle=C.navy;c.fillRect(t.x-7,t.y+4,14,3);c.fillStyle=C.lime;c.fillText(t.w.slice(0,8),t.x,t.y-20)});c.fillStyle=C.lime;g.p.forEach(p=>{c.beginPath();c.arc(p.x,p.y,5,0,7);c.fill()});
+c.save();c.translate(180,400);c.rotate(g.a+Math.PI/2);c.fillStyle=C.teal;c.fillRect(-6,-34,12,34);c.restore();c.fillStyle=C.lime;c.beginPath();c.arc(180,400,16,Math.PI,0);c.fill()}
+c.restore();$("#ghud").textContent="Score "+g.sc+"  ❤ "+g.lv+(g.k=="sub"?"  🛡 "+g.sh:"  Combo "+g.cb)}
+$("#who").onclick=null;
+$("#gear").onclick=()=>{const m=$("#menu"),o=m.hidden;m.hidden=!o;$("#gear").setAttribute("aria-expanded",String(o))};
+document.addEventListener("click",e=>{if(!e.target.closest("#hero"))$("#menu").hidden=true});
+function th(t){document.documentElement.dataset.theme=t;store.s("sd_theme",t);$("#theme").textContent=t=="dark"?"Dark":"Light"}
+$("#theme").onclick=()=>th(document.documentElement.dataset.theme=="light"?"dark":"light");
+th(store.g("sd_theme",matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"));
+$("#so").onclick=()=>{try{localStorage.removeItem("sd_profile")}catch(e){}location.reload()};
+sizeNav();
+if(!store.g("sd_profile",null))$("#so").textContent="Sign in";sizeNav();
+</script></body></html>
